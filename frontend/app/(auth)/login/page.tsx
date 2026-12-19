@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { isFirebaseConfigured } from "@/lib/firebase";
+import { isFirebaseConfigured, isLocalDevFallbackEnabled } from "@/lib/firebase";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -103,10 +103,10 @@ export default function LoginPage() {
               </Link>
             </div>
           </form>
-        ) : (
+        ) : isLocalDevFallbackEnabled ? (
           <form onSubmit={handleDevLogin} className="space-y-4">
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-              Firebase Web credentials are not configured in <code>.env.local</code>. Using isolated Local Dev Mode.
+              Firebase Web credentials are not configured in <code>.env.local</code>. Using explicit Local Dev Mode.
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Workspace User ID</label>
@@ -136,6 +136,15 @@ export default function LoginPage() {
               {submitting ? "Connecting..." : "Continue in Local Dev Mode"}
             </button>
           </form>
+        ) : (
+          <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+            <p className="font-semibold">Firebase Authentication is not configured.</p>
+            <p className="mt-1">
+              Set <code>NEXT_PUBLIC_FIREBASE_API_KEY</code>, <code>NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN</code>,{" "}
+              <code>NEXT_PUBLIC_FIREBASE_PROJECT_ID</code>, and <code>NEXT_PUBLIC_FIREBASE_APP_ID</code> in{" "}
+              <code>frontend/.env.local</code> (or your deployment environment) and restart/rebuild the Next.js app.
+            </p>
+          </div>
         )}
       </div>
     </div>
