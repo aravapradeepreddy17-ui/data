@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Next.js
+frontend/.next/
+frontend/out/
+frontend/build/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env.local
+*firebase-adminsdk*.json
+serviceAccountKey.json
+
+# Local storage & test artifacts
+backend/storage/
+backend/.qdrant_local/
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+Thumbs.db
