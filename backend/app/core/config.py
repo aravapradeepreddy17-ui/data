@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     APP_NAME: str = "DataLens AI"
     API_PREFIX: str = "/api"
-    CORS_ORIGINS: str = "http://localhost:3000"
+    CORS_ORIGINS: str = "http://localhost:3000,https://datalens-frontend-j38i.onrender.com"
     MAX_UPLOAD_SIZE_MB: int = 50
     LOCAL_DEV_MODE: bool = True
     APP_TIMEZONE: str = "Asia/Kolkata"
@@ -42,7 +42,10 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> List[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        origins = [o.strip().rstrip("/") for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        if "https://datalens-frontend-j38i.onrender.com" not in origins:
+            origins.append("https://datalens-frontend-j38i.onrender.com")
+        return origins
 
     @property
     def max_upload_bytes(self) -> int:

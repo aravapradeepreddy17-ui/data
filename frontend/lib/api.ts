@@ -1,6 +1,16 @@
 import { auth, isFirebaseConfigured } from "@/lib/firebase";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+function normalizeApiBase(raw?: string): string {
+  const cleaned = (raw || "http://localhost:8000/api").trim().replace(/\/+$/, "");
+  return cleaned.endsWith("/api") ? cleaned : `${cleaned}/api`;
+}
+
+function buildApiUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE}${normalizedPath}`;
+}
+
+const API_BASE = normalizeApiBase(process.env.NEXT_PUBLIC_API_URL);
 
 export interface AuthHeadersProvider {
   devUserId?: string | null;
@@ -77,7 +87,8 @@ async function fetchWithAuthRetry(
   isJson = true
 ): Promise<Response> {
   const baseHeaders = await resolveAuthHeaders(isJson, false);
-  let res = await fetchWithTimeout(`${API_BASE}${path}`, {
+  const url = buildApiUrl(path);
+  let res = await fetchWithTimeout(url, {
     ...options,
     headers: {
       ...baseHeaders,
@@ -89,7 +100,7 @@ async function fetchWithAuthRetry(
     console.warn(`[DataLens API] 401 on ${path}; refreshing Firebase ID token and retrying.`);
     try {
       const refreshedHeaders = await resolveAuthHeaders(isJson, true);
-      res = await fetchWithTimeout(`${API_BASE}${path}`, {
+      res = await fetchWithTimeout(url, {
         ...options,
         headers: {
           ...refreshedHeaders,
